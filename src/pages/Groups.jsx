@@ -5,6 +5,7 @@ import { SearchBar } from '../components/SearchBar';
 import { CategoryTabs } from '../components/CategoryTabs';
 import { GroupCard } from '../components/GroupCard';
 import { EmptyState } from '../components/EmptyState';
+import { BottomSheet } from '../components/BottomSheet';
 import { useApp } from '../context/AppContext';
 
 const GROUP_TABS = ['Explore Groups', 'My Groups', 'Suggested Groups'];
@@ -73,10 +74,10 @@ export default function Groups() {
       </div>
 
       {/* Group Discussion Sheet */}
-      {selectedGroup && (
-        <div className="fixed inset-0 z-50 bg-black/45 flex items-end sm:items-center justify-center">
-          <div className="w-full max-w-[420px] max-h-[88dvh] bg-white rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden animate-screen-in">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-[#E5E8EB]">
+      <BottomSheet isOpen={Boolean(selectedGroup)} onClose={() => setSelectedGroupId(null)}>
+        {selectedGroup && (
+          <>
+            <div className="flex items-center justify-between px-4 py-3 border-b border-[#E5E8EB] shrink-0">
               <h3 className="text-sm font-bold text-[#1D232A] truncate">{selectedGroup.name}</h3>
               <button
                 type="button"
@@ -133,7 +134,7 @@ export default function Groups() {
               </div>
             </div>
 
-            <form onSubmit={handleGroupPost} className="p-3 border-t border-[#E5E8EB] flex gap-2 bg-white">
+            <form onSubmit={handleGroupPost} className="p-3 border-t border-[#E5E8EB] flex gap-2 bg-white shrink-0">
               <input
                 type="text"
                 value={postText}
@@ -149,9 +150,9 @@ export default function Groups() {
                 <Send className="w-4 h-4" />
               </button>
             </form>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </BottomSheet>
     </MobileLayout>
   );
 }

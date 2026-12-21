@@ -6,6 +6,7 @@ import { EventCard } from '../components/EventCard';
 import { EmptyState } from '../components/EmptyState';
 import { ImageUploader } from '../components/ImageUploader';
 import { ConfirmationModal } from '../components/ConfirmationModal';
+import { BottomSheet } from '../components/BottomSheet';
 import { useApp } from '../context/AppContext';
 
 const EVENT_TABS = ['Upcoming', 'Nearby', 'My Events', 'Community Activities'];
@@ -135,101 +136,96 @@ export default function Events() {
         </div>
       </div>
 
-      {formOpen && (
-        <div className="fixed inset-0 z-50 bg-black/45 flex items-end sm:items-center justify-center">
-          <form
-            onSubmit={handleSubmit}
-            className="w-full max-w-[420px] max-h-[90dvh] bg-white rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden animate-screen-in"
-          >
-            <div className="flex items-center justify-between px-4 py-3.5 border-b border-[#E5E8EB]">
-              <h3 className="text-sm font-bold text-[#1D232A]">
-                {editingEvent ? 'Edit Event' : 'Create Event'}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setFormOpen(false)}
-                className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-[#F3F5F7] cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
+      <BottomSheet isOpen={formOpen} onClose={() => setFormOpen(false)}>
+        <form onSubmit={handleSubmit} className="flex flex-col max-h-full overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-3.5 border-b border-[#E5E8EB] shrink-0">
+            <h3 className="text-sm font-bold text-[#1D232A]">
+              {editingEvent ? 'Edit Event' : 'Create Event'}
+            </h3>
+            <button
+              type="button"
+              onClick={() => setFormOpen(false)}
+              className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-[#F3F5F7] cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="p-4 overflow-y-auto space-y-3.5">
+            <ImageUploader images={images} onChange={setImages} maxImages={1} label="Add event cover" />
+
+            <div>
+              <label className="block text-xs font-semibold text-[#1D232A] mb-1">Event title</label>
+              <input
+                type="text"
+                required
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g. Maplewood Block Party"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F5F7] text-sm focus:outline-none focus:ring-1 focus:ring-[#00B246]"
+              />
             </div>
 
-            <div className="p-4 overflow-y-auto space-y-3.5">
-              <ImageUploader images={images} onChange={setImages} maxImages={1} label="Add event cover" />
-
+            <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-xs font-semibold text-[#1D232A] mb-1">Event title</label>
+                <label className="block text-xs font-semibold text-[#1D232A] mb-1">Date</label>
                 <input
                   type="text"
                   required
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g. Maplewood Block Party"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  placeholder="Sat, Jan 3"
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F5F7] text-sm focus:outline-none focus:ring-1 focus:ring-[#00B246]"
                 />
               </div>
-
-              <div className="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label className="block text-xs font-semibold text-[#1D232A] mb-1">Date</label>
-                  <input
-                    type="text"
-                    required
-                    value={date}
-                    onChange={(e) => setDate(e.target.value)}
-                    placeholder="Sat, Jan 3"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F5F7] text-sm focus:outline-none focus:ring-1 focus:ring-[#00B246]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#1D232A] mb-1">Time</label>
-                  <input
-                    type="text"
-                    required
-                    value={time}
-                    onChange={(e) => setTime(e.target.value)}
-                    placeholder="10:00 AM"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F5F7] text-sm focus:outline-none focus:ring-1 focus:ring-[#00B246]"
-                  />
-                </div>
-              </div>
-
               <div>
-                <label className="block text-xs font-semibold text-[#1D232A] mb-1">Location</label>
+                <label className="block text-xs font-semibold text-[#1D232A] mb-1">Time</label>
                 <input
                   type="text"
                   required
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                  placeholder="Maplewood Plaza"
+                  value={time}
+                  onChange={(e) => setTime(e.target.value)}
+                  placeholder="10:00 AM"
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F5F7] text-sm focus:outline-none focus:ring-1 focus:ring-[#00B246]"
                 />
               </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-[#1D232A] mb-1">Description</label>
-                <textarea
-                  rows={3}
-                  required
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Tell neighbors what to expect..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F5F7] text-sm resize-none focus:outline-none focus:ring-1 focus:ring-[#00B246]"
-                />
-              </div>
             </div>
 
-            <div className="p-3.5 border-t border-[#E5E8EB]">
-              <button
-                type="submit"
-                className="w-full py-3 rounded-full bg-[#00B246] text-white text-sm font-bold hover:bg-[#00943A] cursor-pointer"
-              >
-                {editingEvent ? 'Save Event' : 'Publish Event'}
-              </button>
+            <div>
+              <label className="block text-xs font-semibold text-[#1D232A] mb-1">Location</label>
+              <input
+                type="text"
+                required
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder="Maplewood Plaza"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F5F7] text-sm focus:outline-none focus:ring-1 focus:ring-[#00B246]"
+              />
             </div>
-          </form>
-        </div>
-      )}
+
+            <div>
+              <label className="block text-xs font-semibold text-[#1D232A] mb-1">Description</label>
+              <textarea
+                rows={3}
+                required
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Tell neighbors what to expect..."
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F5F7] text-sm resize-none focus:outline-none focus:ring-1 focus:ring-[#00B246]"
+              />
+            </div>
+          </div>
+
+          <div className="p-3.5 border-t border-[#E5E8EB] shrink-0">
+            <button
+              type="submit"
+              className="w-full py-3 rounded-full bg-[#00B246] text-white text-sm font-bold hover:bg-[#00943A] cursor-pointer"
+            >
+              {editingEvent ? 'Save Event' : 'Publish Event'}
+            </button>
+          </div>
+        </form>
+      </BottomSheet>
 
       <ConfirmationModal
         isOpen={Boolean(confirmDeleteEvent)}

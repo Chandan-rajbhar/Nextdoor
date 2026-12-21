@@ -4,6 +4,7 @@ import { MobileLayout } from '../layouts/MobileLayout';
 import { CategoryTabs } from '../components/CategoryTabs';
 import { AlertCard } from '../components/AlertCard';
 import { EmptyState } from '../components/EmptyState';
+import { BottomSheet } from '../components/BottomSheet';
 import { useApp } from '../context/AppContext';
 
 const ALERT_CATEGORIES = ['All', 'Weather', 'Power & Utilities', 'Traffic', 'Local Safety'];
@@ -63,9 +64,9 @@ export default function Alerts() {
       </div>
 
       {/* Alert Details Sheet */}
-      {selectedAlert && (
-        <div className="fixed inset-0 z-50 bg-black/45 flex items-end sm:items-center justify-center">
-          <div className="w-full max-w-[420px] max-h-[85dvh] bg-white rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden animate-screen-in">
+      <BottomSheet isOpen={Boolean(selectedAlert)} onClose={() => setSelectedAlertId(null)}>
+        {selectedAlert && (
+          <>
             <div className="flex items-center justify-between px-4 py-3.5 border-b border-[#E5E8EB]">
               <span className="text-xs font-bold uppercase tracking-wider text-red-600">
                 {selectedAlert.category}
@@ -143,9 +144,9 @@ export default function Alerts() {
                 <Send className="w-4 h-4" />
               </button>
             </form>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </BottomSheet>
     </MobileLayout>
   );
 }

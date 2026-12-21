@@ -5,6 +5,7 @@ import { SearchBar } from '../components/SearchBar';
 import { CategoryTabs } from '../components/CategoryTabs';
 import { BusinessCard } from '../components/BusinessCard';
 import { EmptyState } from '../components/EmptyState';
+import { BottomSheet } from '../components/BottomSheet';
 import { useApp } from '../context/AppContext';
 
 const BUSINESS_CATEGORIES = [
@@ -82,11 +83,11 @@ export default function Businesses() {
         </div>
       </div>
 
-      {/* Business Detail Modal */}
-      {selectedBiz && (
-        <div className="fixed inset-0 z-50 bg-black/45 flex items-end sm:items-center justify-center">
-          <div className="w-full max-w-[420px] max-h-[88dvh] bg-white rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden animate-screen-in">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-[#E5E8EB]">
+      {/* Business Detail Sheet */}
+      <BottomSheet isOpen={Boolean(selectedBiz)} onClose={() => setSelectedBizId(null)}>
+        {selectedBiz && (
+          <>
+            <div className="flex items-center justify-between px-4 py-3 border-b border-[#E5E8EB] shrink-0">
               <span className="text-xs font-bold text-[#00B246]">{selectedBiz.category}</span>
               <button
                 type="button"
@@ -155,7 +156,7 @@ export default function Businesses() {
               </div>
             </div>
 
-            <div className="p-3.5 border-t border-[#E5E8EB] flex gap-2 bg-white">
+            <div className="p-3.5 border-t border-[#E5E8EB] flex gap-2 bg-white shrink-0">
               <button
                 type="button"
                 onClick={() => recommendBusiness(selectedBiz.id)}
@@ -173,9 +174,9 @@ export default function Businesses() {
                 <span>Call Business</span>
               </a>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </BottomSheet>
     </MobileLayout>
   );
 }

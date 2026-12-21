@@ -52,6 +52,22 @@
   animation: screenSlideFromRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Smooth bottom-sheet slide-up inside mobile frame */
+@keyframes slideUpFromBottom {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-up {
+  animation: slideUpFromBottom 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 /* Safe area bottom padding */
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);

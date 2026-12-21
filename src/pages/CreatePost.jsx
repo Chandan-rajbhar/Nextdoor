@@ -1,9 +1,9 @@
 import { useState, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { MapPin, Users, Send, Video, X } from 'lucide-react';
+import { MapPin, Users, Send, Video, ImagePlus, X } from 'lucide-react';
 import { MobileLayout } from '../layouts/MobileLayout';
-import { ImageUploader } from '../components/ImageUploader';
 import { UserAvatar } from '../components/UserAvatar';
+import { HorizontalScrollStrip } from '../components/HorizontalScrollStrip';
 import { Select } from '../components/ui/Select';
 import { useApp } from '../context/AppContext';
 
@@ -32,13 +32,30 @@ export default function CreatePost() {
   const [images, setImages] = useState(existingPost?.images || []);
   const [video, setVideo] = useState(existingPost?.video || null);
   const [error, setError] = useState('');
+
+  const photoInputRef = useRef(null);
   const videoInputRef = useRef(null);
+
+  const handlePhotoFiles = (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+
+    files.slice(0, 3 - images.length).forEach((file) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          setImages((prev) => [...prev, reader.result].slice(0, 3));
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+    e.target.value = '';
+  };
 
   const handleVideoFile = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const url = URL.createObjectURL(file);
-    setVideo(url);
+    setVideo(URL.createObjectURL(file));
     e.target.value = '';
   };
 
@@ -87,8 +104,8 @@ export default function CreatePost() {
           )}
 
           {/* Author + Message Composer Card */}
-          <div className="bg-white rounded-2xl border border-[#E5E8EB] p-3.5 space-y-3 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-            <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#F0F2F4]">
+          <div className="bg-white rounded-2xl border border-[#E5E8EB] p-3.5 flex flex-col gap-2.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] shrink-0">
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#F0F2F4]">
               <div className="flex items-center gap-2.5 min-w-0">
                 <UserAvatar src={user?.avatar} name={user?.name} size="sm" />
                 <div className="min-w-0">
@@ -106,7 +123,7 @@ export default function CreatePost() {
             </div>
 
             <textarea
-              rows={4}
+              rows={3}
               value={text}
               onChange={(e) => {
                 setText(e.target.value);
@@ -116,24 +133,35 @@ export default function CreatePost() {
               className="w-full text-sm text-[#1D232A] placeholder:text-[#646E78] resize-none focus:outline-none leading-relaxed"
             />
 
-            <ImageUploader
-              images={images}
-              onChange={setImages}
-              maxImages={3}
-              label="Add photos"
-            />
+            {/* Media Previews */}
+            {images.length > 0 && (
+              <div className="grid grid-cols-3 gap-2 shrink-0">
+                {images.map((src, idx) => (
+                  <div
+                    key={idx}
+                    className="relative aspect-square rounded-xl overflow-hidden bg-[#F3F5F7] border border-[#E5E8EB]"
+                  >
+                    <img
+                      src={src}
+                      alt={`Upload ${idx + 1}`}
+                      className="w-full h-full object-cover object-top"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setImages((prev) => prev.filter((_, i) => i !== idx))}
+                      aria-label="Remove image"
+                      className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/65 text-white flex items-center justify-center hover:bg-black cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
 
-            {/* Video Upload & Preview */}
-            <input
-              ref={videoInputRef}
-              type="file"
-              accept="video/*"
-              onChange={handleVideoFile}
-              className="hidden"
-            />
-            {video ? (
-              <div className="relative rounded-xl overflow-hidden bg-black border border-[#E5E8EB]">
-                <video src={video} controls playsInline className="w-full max-h-44 object-contain" />
+            {video && (
+              <div className="relative rounded-xl overflow-hidden bg-black border border-[#E5E8EB] shrink-0">
+                <video src={video} controls playsInline className="w-full max-h-36 object-contain" />
                 <button
                   type="button"
                   onClick={() => setVideo(null)}
@@ -143,41 +171,68 @@ export default function CreatePost() {
                   <X className="w-4 h-4" />
                 </button>
               </div>
-            ) : (
+            )}
+
+            {/* Side-by-side Photo & Video Buttons */}
+            <input
+              ref={photoInputRef}
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={handlePhotoFiles}
+              className="hidden"
+            />
+            <input
+              ref={videoInputRef}
+              type="file"
+              accept="video/*"
+              onChange={handleVideoFile}
+              className="hidden"
+            />
+            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#F0F2F4] shrink-0">
+              <button
+                type="button"
+                disabled={images.length >= 3}
+                onClick={() => photoInputRef.current?.click()}
+                className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#F3F5F7] hover:bg-[#E8F8EE] text-xs font-semibold text-[#1D232A] hover:text-[#00A843] disabled:opacity-45 transition-colors cursor-pointer"
+              >
+                <ImagePlus className="w-4 h-4 text-[#00A843]" />
+                <span>Photos ({images.length}/3)</span>
+              </button>
+
               <button
                 type="button"
                 onClick={() => videoInputRef.current?.click()}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] text-sm font-medium text-[#4B5563] hover:border-[#00B246] hover:text-[#00B246] transition-colors cursor-pointer"
+                className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#F3F5F7] hover:bg-[#E8F8EE] text-xs font-semibold text-[#1D232A] hover:text-[#00A843] transition-colors cursor-pointer"
               >
-                <Video className="w-4 h-4" />
-                <span>Add video</span>
+                <Video className="w-4 h-4 text-[#00A843]" />
+                <span>{video ? 'Replace Video' : 'Add Video'}</span>
               </button>
-            )}
+            </div>
           </div>
 
-          {/* Post Settings Card */}
-          <div className="bg-white rounded-2xl border border-[#E5E8EB] p-3.5 space-y-3 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+          {/* Post Details Card */}
+          <div className="bg-white rounded-2xl border border-[#E5E8EB] p-3.5 space-y-3 shadow-[0_1px_3px_rgba(15,23,42,0.04)] shrink-0">
             <div>
-              <label className="block text-xs font-bold text-[#1D232A] mb-2">Post category</label>
-              <div className="grid grid-cols-3 gap-1.5">
+              <label className="block text-xs font-bold text-[#1D232A] mb-1.5">Post category</label>
+              <HorizontalScrollStrip className="flex items-center gap-1.5 py-0.5">
                 {CATEGORIES.map((cat) => (
                   <button
                     key={cat}
                     type="button"
                     onClick={() => setCategory(cat)}
-                    className={`px-2 py-2 rounded-xl text-[11px] font-semibold text-center truncate transition-all cursor-pointer ${
-                      category === cat
-                        ? 'bg-[#00A843] text-white shadow-xs'
-                        : 'bg-[#F3F5F7] text-[#4B5563] hover:bg-[#E5E8EB]'
-                    }`}
+                    className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${category === cat
+                      ? 'bg-[#00A843] text-white shadow-xs'
+                      : 'bg-[#F3F5F7] text-[#4B5563] hover:bg-[#E5E8EB]'
+                      }`}
                   >
                     {cat}
                   </button>
                 ))}
-              </div>
+              </HorizontalScrollStrip>
             </div>
 
-            <div className="grid grid-cols-1 gap-2.5">
+            <div className="space-y-2.5">
               <div>
                 <label className="block text-xs font-bold text-[#1D232A] mb-1 flex items-center gap-1.5">
                   <Users className="w-3.5 h-3.5 text-[#00A843]" />
@@ -211,12 +266,12 @@ export default function CreatePost() {
         </div>
 
         {/* Bottom Action Dock */}
-        <div className="px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-[#F3F5F7] via-[#F3F5F7]/95 to-transparent shrink-0">
+        <div className="px-4 py-2.5 pb-[max(0.65rem,env(safe-area-inset-bottom))] bg-white/95 backdrop-blur-md border-t border-[#E5E8EB] shrink-0">
           <button
             type="submit"
-            className="w-full py-3 rounded-full bg-[#00A843] text-white text-sm font-bold flex items-center justify-center gap-2 hover:bg-[#00943A] transition-colors shadow-[0_6px_18px_rgba(0,168,67,0.28)] cursor-pointer"
+            className="w-full py-2.5 px-4 rounded-full bg-gradient-to-r from-[#009E3D] to-[#00B246] hover:from-[#008A35] hover:to-[#009E3D] text-white text-xs font-bold tracking-wide flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] shadow-xs cursor-pointer"
           >
-            <Send className="w-4 h-4" />
+            <Send className="w-3.5 h-3.5" />
             <span>{existingPost ? 'Save changes' : 'Post to neighborhood'}</span>
           </button>
         </div>

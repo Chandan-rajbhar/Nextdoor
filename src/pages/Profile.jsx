@@ -17,6 +17,7 @@ import {
 import { MobileLayout } from '../layouts/MobileLayout';
 import { UserAvatar } from '../components/UserAvatar';
 import { ConfirmationModal } from '../components/ConfirmationModal';
+import { BottomSheet } from '../components/BottomSheet';
 import { HorizontalScrollStrip } from '../components/HorizontalScrollStrip';
 import { Select } from '../components/ui/Select';
 import { useApp } from '../context/AppContext';
@@ -381,87 +382,82 @@ export default function Profile() {
         </div>
       </div>
 
-      {/* Edit Profile Modal */}
-      {editOpen && (
-        <div className="fixed inset-0 z-50 bg-black/45 flex items-end sm:items-center justify-center">
-          <form
-            onSubmit={handleSaveProfile}
-            className="w-full max-w-[420px] bg-white rounded-t-3xl sm:rounded-3xl p-5 space-y-4 animate-screen-in"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[#1D232A]">Edit Profile</h3>
-              <button
-                type="button"
-                onClick={() => setEditOpen(false)}
-                className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-[#F3F5F7] cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <UserAvatar src={editAvatar} name={editName} size="lg" />
-              <input
-                ref={avatarInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handleAvatarFile}
-                className="hidden"
-              />
-              <button
-                type="button"
-                onClick={() => avatarInputRef.current?.click()}
-                className="px-3.5 py-2 rounded-full bg-[#F3F5F7] text-xs font-semibold text-[#1D232A] flex items-center gap-1.5 hover:bg-[#E5E8EB] cursor-pointer"
-              >
-                <Camera className="w-3.5 h-3.5" />
-                <span>Change photo</span>
-              </button>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-[#1D232A] mb-1">Full name</label>
-              <input
-                type="text"
-                required
-                value={editName}
-                onChange={(e) => setEditName(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F5F7] text-sm focus:outline-none focus:ring-1 focus:ring-[#00B246]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-[#1D232A] mb-1">Neighborhood</label>
-              <Select
-                value={editNeighborhood}
-                onChange={setEditNeighborhood}
-                options={neighborhoods.map((n) => ({ value: n.name, label: n.name }))}
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-[#1D232A] mb-1">Bio</label>
-              <textarea
-                rows={3}
-                value={editBio}
-                onChange={(e) => setEditBio(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F5F7] text-sm resize-none focus:outline-none focus:ring-1 focus:ring-[#00B246]"
-              />
-            </div>
-
+      {/* Edit Profile Sheet */}
+      <BottomSheet isOpen={editOpen} onClose={() => setEditOpen(false)}>
+        <form onSubmit={handleSaveProfile} className="p-5 space-y-4 overflow-y-auto">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold text-[#1D232A]">Edit Profile</h3>
             <button
-              type="submit"
-              className="w-full py-3 rounded-full bg-[#00B246] text-white text-sm font-bold hover:bg-[#00943A] cursor-pointer"
+              type="button"
+              onClick={() => setEditOpen(false)}
+              className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-[#F3F5F7] cursor-pointer"
             >
-              Save Profile
+              <X className="w-4 h-4" />
             </button>
-          </form>
-        </div>
-      )}
+          </div>
 
-      {/* Settings Modal */}
-      {settingsModal && (
-        <div className="fixed inset-0 z-50 bg-black/45 flex items-end sm:items-center justify-center">
-          <div className="w-full max-w-[420px] bg-white rounded-t-3xl sm:rounded-3xl p-5 space-y-4 animate-screen-in">
+          <div className="flex items-center gap-3">
+            <UserAvatar src={editAvatar} name={editName} size="lg" />
+            <input
+              ref={avatarInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleAvatarFile}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => avatarInputRef.current?.click()}
+              className="px-3.5 py-2 rounded-full bg-[#F3F5F7] text-xs font-semibold text-[#1D232A] flex items-center gap-1.5 hover:bg-[#E5E8EB] cursor-pointer"
+            >
+              <Camera className="w-3.5 h-3.5" />
+              <span>Change photo</span>
+            </button>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-[#1D232A] mb-1">Full name</label>
+            <input
+              type="text"
+              required
+              value={editName}
+              onChange={(e) => setEditName(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F5F7] text-sm focus:outline-none focus:ring-1 focus:ring-[#00B246]"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-[#1D232A] mb-1">Neighborhood</label>
+            <Select
+              value={editNeighborhood}
+              onChange={setEditNeighborhood}
+              options={neighborhoods.map((n) => ({ value: n.name, label: n.name }))}
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-[#1D232A] mb-1">Bio</label>
+            <textarea
+              rows={3}
+              value={editBio}
+              onChange={(e) => setEditBio(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F5F7] text-sm resize-none focus:outline-none focus:ring-1 focus:ring-[#00B246]"
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="w-full py-3 rounded-full bg-[#00B246] text-white text-sm font-bold hover:bg-[#00943A] cursor-pointer"
+          >
+            Save Profile
+          </button>
+        </form>
+      </BottomSheet>
+
+      {/* Settings Sheet */}
+      <BottomSheet isOpen={Boolean(settingsModal)} onClose={() => setSettingsModal(null)}>
+        {settingsModal && (
+          <div className="p-5 space-y-4 overflow-y-auto">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold text-[#1D232A] capitalize">
                 {settingsModal} Settings
@@ -565,8 +561,8 @@ export default function Profile() {
               Done
             </button>
           </div>
-        </div>
-      )}
+        )}
+      </BottomSheet>
 
       <ConfirmationModal
         isOpen={confirmLogout}

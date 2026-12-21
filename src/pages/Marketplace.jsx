@@ -9,6 +9,7 @@ import { EmptyState } from '../components/EmptyState';
 import { UserAvatar } from '../components/UserAvatar';
 import { ImageUploader } from '../components/ImageUploader';
 import { ConfirmationModal } from '../components/ConfirmationModal';
+import { BottomSheet } from '../components/BottomSheet';
 import { Select } from '../components/ui/Select';
 import { useApp } from '../context/AppContext';
 
@@ -215,11 +216,11 @@ export default function Marketplace() {
         </div>
       </div>
 
-      {/* Product Details Modal */}
-      {selectedItem && (
-        <div className="fixed inset-0 z-50 bg-black/45 flex items-end sm:items-center justify-center">
-          <div className="w-full max-w-[420px] max-h-[90dvh] bg-white rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden animate-screen-in">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-[#E5E8EB]">
+      {/* Product Details Sheet */}
+      <BottomSheet isOpen={Boolean(selectedItem)} onClose={() => setSelectedItemId(null)}>
+        {selectedItem && (
+          <>
+            <div className="flex items-center justify-between px-4 py-3 border-b border-[#E5E8EB] shrink-0">
               <span className="text-xs font-bold text-[#00B246]">{selectedItem.category}</span>
               <button
                 type="button"
@@ -235,7 +236,7 @@ export default function Marketplace() {
                 <img
                   src={selectedItem.images?.[galleryIdx] || selectedItem.images?.[0]}
                   alt={selectedItem.title}
-                  className="w-full h-56 object-cover"
+                  className="w-full h-52 object-cover"
                 />
                 {selectedItem.images?.length > 1 && (
                   <div className="flex gap-1.5 justify-center py-2 bg-white border-b border-[#E5E8EB]">
@@ -315,7 +316,7 @@ export default function Marketplace() {
             </div>
 
             {selectedItem.sellerId !== user?.id && (
-              <div className="p-3.5 border-t border-[#E5E8EB] bg-white">
+              <div className="p-3.5 border-t border-[#E5E8EB] bg-white shrink-0">
                 <button
                   type="button"
                   onClick={() => handleMessageSeller(selectedItem)}
@@ -326,113 +327,108 @@ export default function Marketplace() {
                 </button>
               </div>
             )}
+          </>
+        )}
+      </BottomSheet>
+
+      {/* Create / Edit Listing Sheet */}
+      <BottomSheet isOpen={formOpen} onClose={() => setFormOpen(false)}>
+        <form onSubmit={handlePublish} className="flex flex-col max-h-full overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-3.5 border-b border-[#E5E8EB] shrink-0">
+            <h3 className="text-sm font-bold text-[#1D232A]">
+              {editingItem ? 'Edit Listing' : 'Create Listing'}
+            </h3>
+            <button
+              type="button"
+              onClick={() => setFormOpen(false)}
+              className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-[#F3F5F7] cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
-        </div>
-      )}
 
-      {/* Create / Edit Listing Modal */}
-      {formOpen && (
-        <div className="fixed inset-0 z-50 bg-black/45 flex items-end sm:items-center justify-center">
-          <form
-            onSubmit={handlePublish}
-            className="w-full max-w-[420px] max-h-[90dvh] bg-white rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden animate-screen-in"
-          >
-            <div className="flex items-center justify-between px-4 py-3.5 border-b border-[#E5E8EB]">
-              <h3 className="text-sm font-bold text-[#1D232A]">
-                {editingItem ? 'Edit Listing' : 'Create Listing'}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setFormOpen(false)}
-                className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-[#F3F5F7] cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
+          <div className="p-4 overflow-y-auto space-y-3.5">
+            <ImageUploader images={images} onChange={setImages} maxImages={3} label="Upload product images" />
+
+            <div>
+              <label className="block text-xs font-semibold text-[#1D232A] mb-1">Product title</label>
+              <input
+                type="text"
+                required
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g. Solid Wood Bookshelf"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F5F7] text-sm focus:outline-none focus:ring-1 focus:ring-[#00B246]"
+              />
             </div>
 
-            <div className="p-4 overflow-y-auto space-y-3.5">
-              <ImageUploader images={images} onChange={setImages} maxImages={3} label="Upload product images" />
-
+            <div className="grid grid-cols-2 gap-3 items-end">
               <div>
-                <label className="block text-xs font-semibold text-[#1D232A] mb-1">Product title</label>
+                <label className="block text-xs font-semibold text-[#1D232A] mb-1">Price ($)</label>
                 <input
-                  type="text"
-                  required
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g. Solid Wood Bookshelf"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F5F7] text-sm focus:outline-none focus:ring-1 focus:ring-[#00B246]"
+                  type="number"
+                  min="0"
+                  disabled={isFree}
+                  value={isFree ? '0' : price}
+                  onChange={(e) => setPrice(e.target.value)}
+                  placeholder="45"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F5F7] text-sm disabled:opacity-50 focus:outline-none focus:ring-1 focus:ring-[#00B246]"
                 />
               </div>
-
-              <div className="grid grid-cols-2 gap-3 items-end">
-                <div>
-                  <label className="block text-xs font-semibold text-[#1D232A] mb-1">Price ($)</label>
-                  <input
-                    type="number"
-                    min="0"
-                    disabled={isFree}
-                    value={isFree ? '0' : price}
-                    onChange={(e) => setPrice(e.target.value)}
-                    placeholder="45"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F5F7] text-sm disabled:opacity-50 focus:outline-none focus:ring-1 focus:ring-[#00B246]"
-                  />
-                </div>
-                <label className="flex items-center gap-2 py-2.5 px-3 rounded-xl bg-[#F3F5F7] text-xs font-semibold text-[#1D232A] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={isFree}
-                    onChange={(e) => setIsFree(e.target.checked)}
-                    className="accent-[#00B246] w-4 h-4"
-                  />
-                  <span>List for Free</span>
-                </label>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-[#1D232A] mb-1">Category</label>
-                <Select
-                  value={itemCategory}
-                  onChange={setItemCategory}
-                  options={PRODUCT_CATEGORIES.filter((c) => c !== 'All')}
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-[#1D232A] mb-1">Pickup location</label>
+              <label className="flex items-center gap-2 py-2.5 px-3 rounded-xl bg-[#F3F5F7] text-xs font-semibold text-[#1D232A] cursor-pointer">
                 <input
-                  type="text"
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                  placeholder="e.g. Maplewood Heights"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F5F7] text-sm focus:outline-none focus:ring-1 focus:ring-[#00B246]"
+                  type="checkbox"
+                  checked={isFree}
+                  onChange={(e) => setIsFree(e.target.checked)}
+                  className="accent-[#00B246] w-4 h-4"
                 />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-[#1D232A] mb-1">Description</label>
-                <textarea
-                  rows={3}
-                  required
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Condition, dimensions, porch pickup details..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F5F7] text-sm resize-none focus:outline-none focus:ring-1 focus:ring-[#00B246]"
-                />
-              </div>
+                <span>List for Free</span>
+              </label>
             </div>
 
-            <div className="p-3.5 border-t border-[#E5E8EB]">
-              <button
-                type="submit"
-                className="w-full py-3 rounded-full bg-[#00B246] text-white text-sm font-bold hover:bg-[#00943A] cursor-pointer"
-              >
-                {editingItem ? 'Save Changes' : 'Publish Listing'}
-              </button>
+            <div>
+              <label className="block text-xs font-semibold text-[#1D232A] mb-1">Category</label>
+              <Select
+                value={itemCategory}
+                onChange={setItemCategory}
+                options={PRODUCT_CATEGORIES.filter((c) => c !== 'All')}
+              />
             </div>
-          </form>
-        </div>
-      )}
+
+            <div>
+              <label className="block text-xs font-semibold text-[#1D232A] mb-1">Pickup location</label>
+              <input
+                type="text"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder="e.g. Maplewood Heights"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F5F7] text-sm focus:outline-none focus:ring-1 focus:ring-[#00B246]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#1D232A] mb-1">Description</label>
+              <textarea
+                rows={3}
+                required
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Condition, dimensions, porch pickup details..."
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F5F7] text-sm resize-none focus:outline-none focus:ring-1 focus:ring-[#00B246]"
+              />
+            </div>
+          </div>
+
+          <div className="p-3.5 border-t border-[#E5E8EB] shrink-0">
+            <button
+              type="submit"
+              className="w-full py-3 rounded-full bg-[#00B246] text-white text-sm font-bold hover:bg-[#00943A] cursor-pointer"
+            >
+              {editingItem ? 'Save Changes' : 'Publish Listing'}
+            </button>
+          </div>
+        </form>
+      </BottomSheet>
 
       <ConfirmationModal
         isOpen={Boolean(confirmDeleteId)}

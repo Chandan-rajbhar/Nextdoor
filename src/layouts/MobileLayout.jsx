@@ -68,6 +68,8 @@ export function MobileLayout({
 
           {!hideBottomNav && <BottomNavigation />}
 
+          <div id="phone-portal-root" />
+
           {fullscreenVideo && (
             <div className="absolute inset-0 z-50 bg-black flex flex-col justify-between animate-screen-in">
               <div className="flex items-center justify-end p-3.5 pt-safe">
