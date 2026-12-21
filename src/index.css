@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --nd-green: #00B246;
+    --nd-green-dark: #00943A;
+    --nd-green-light: #E8F8EE;
+    --nd-lime: #8ED500;
+    --nd-bg: #F3F5F7;
+    --nd-surface: #FFFFFF;
+    --nd-text: #1D232A;
+    --nd-muted: #646E78;
+    --nd-border: #E5E8EB;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+}
+
+/* Hide scrollbars for horizontal pill strips while keeping scrollability */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Smooth right-to-left mobile page slide-in transition */
+@keyframes screenSlideFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-screen-in {
+  animation: screenSlideFromRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Safe area bottom padding */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
