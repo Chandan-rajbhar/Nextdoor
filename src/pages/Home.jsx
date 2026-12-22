@@ -5,14 +5,18 @@ import { MobileLayout } from '../layouts/MobileLayout';
 import { SearchBar } from '../components/SearchBar';
 import { PostCard } from '../components/PostCard';
 import { EmptyState } from '../components/EmptyState';
+import { ErrorState } from '../components/ErrorState';
+import { HomeFeedSkeleton } from '../components/LoadingSkeleton';
 import { HorizontalScrollStrip } from '../components/HorizontalScrollStrip';
 import { useApp } from '../context/AppContext';
+import { useResource } from '../hooks/useResource';
 
 const FEED_TABS = ['For You', 'Nearby', 'Neighborhood', 'Following'];
 
 export default function Home() {
   const navigate = useNavigate();
   const { user, posts } = useApp();
+  const { isLoading, isError, error, retry } = useResource('feed');
 
   const [activeTab, setActiveTab] = useState('For You');
   const [search, setSearch] = useState('');
@@ -45,7 +49,18 @@ export default function Home() {
         showNeighborhood: false,
       }}
     >
-      <div className="h-full flex flex-col px-4 py-2.5 gap-2.5 overflow-hidden">
+      {isLoading ? (
+        <HomeFeedSkeleton />
+      ) : isError ? (
+        <div className="h-full flex flex-col justify-center px-4 py-2.5">
+          <ErrorState
+            title="Unable to load feed"
+            description={error || 'We couldn’t load neighborhood posts right now.'}
+            onRetry={retry}
+          />
+        </div>
+      ) : (
+        <div className="h-full flex flex-col px-4 py-2.5 gap-2.5 overflow-hidden">
         {/* Compact Greeting + Create Post */}
         <div className="flex items-center justify-between gap-2 shrink-0">
           <h2 className="text-sm font-bold text-[#1D232A] truncate">
@@ -110,6 +125,7 @@ export default function Home() {
           )}
         </div>
       </div>
+      )}
     </MobileLayout>
   );
 }

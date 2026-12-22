@@ -3,8 +3,11 @@ import { HelpCircle, MessageSquarePlus, ThumbsUp, Store, Send } from 'lucide-rea
 import { MobileLayout } from '../layouts/MobileLayout';
 import { SearchBar } from '../components/SearchBar';
 import { EmptyState } from '../components/EmptyState';
+import { ErrorState } from '../components/ErrorState';
+import { AskSkeleton } from '../components/LoadingSkeleton';
 import { HorizontalScrollStrip } from '../components/HorizontalScrollStrip';
 import { useApp } from '../context/AppContext';
+import { useResource } from '../hooks/useResource';
 
 const SUGGESTED_QUESTIONS = [
   'Best plumber near me?',
@@ -16,6 +19,7 @@ const SUGGESTED_QUESTIONS = [
 
 export default function Ask() {
   const { questions, addQuestion, addAnswer } = useApp();
+  const { isLoading, isError, error, retry } = useResource('ask');
   const [search, setSearch] = useState('');
   const [newQuestion, setNewQuestion] = useState('');
   const [replyOpenId, setReplyOpenId] = useState(null);
@@ -60,7 +64,18 @@ export default function Ask() {
         showNeighborhood: true,
       }}
     >
-      <div className="h-full flex flex-col px-4 py-2.5 gap-2.5 overflow-hidden">
+      {isLoading ? (
+        <AskSkeleton />
+      ) : isError ? (
+        <div className="h-full flex flex-col justify-center px-4 py-2.5">
+          <ErrorState
+            title="Unable to load questions"
+            description={error || 'We couldn’t load neighborhood questions right now.'}
+            onRetry={retry}
+          />
+        </div>
+      ) : (
+        <div className="h-full flex flex-col px-4 py-2.5 gap-2.5 overflow-hidden">
         <div className="shrink-0">
           <SearchBar
             value={search}
@@ -201,6 +216,7 @@ export default function Ask() {
           )}
         </div>
       </div>
+      )}
     </MobileLayout>
   );
 }

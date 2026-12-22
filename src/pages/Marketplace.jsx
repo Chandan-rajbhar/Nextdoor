@@ -11,7 +11,10 @@ import { ImageUploader } from '../components/ImageUploader';
 import { ConfirmationModal } from '../components/ConfirmationModal';
 import { BottomSheet } from '../components/BottomSheet';
 import { Select } from '../components/ui/Select';
+import { ErrorState } from '../components/ErrorState';
+import { MarketplaceSkeleton } from '../components/LoadingSkeleton';
 import { useApp } from '../context/AppContext';
+import { useResource } from '../hooks/useResource';
 
 const SALE_TABS = ['All', 'For Sale', 'Free'];
 const PRODUCT_CATEGORIES = [
@@ -37,6 +40,7 @@ export default function Marketplace() {
     toggleSaveListing,
     startConversation,
   } = useApp();
+  const { isLoading, isError, error, retry } = useResource('marketplace');
 
   const [saleFilter, setSaleFilter] = useState('All');
   const [category, setCategory] = useState('All');
@@ -156,7 +160,18 @@ export default function Marketplace() {
         ),
       }}
     >
-      <div className="h-full flex flex-col px-4 py-2.5 gap-2.5 overflow-hidden">
+      {isLoading ? (
+        <MarketplaceSkeleton />
+      ) : isError ? (
+        <div className="h-full flex flex-col justify-center px-4 py-2.5">
+          <ErrorState
+            title="Unable to load listings"
+            description={error || 'We couldn’t load marketplace items right now.'}
+            onRetry={retry}
+          />
+        </div>
+      ) : (
+        <div className="h-full flex flex-col px-4 py-2.5 gap-2.5 overflow-hidden">
         <div className="shrink-0">
           <SearchBar
             value={search}
@@ -215,6 +230,7 @@ export default function Marketplace() {
           )}
         </div>
       </div>
+      )}
 
       {/* Product Details Sheet */}
       <BottomSheet isOpen={Boolean(selectedItem)} onClose={() => setSelectedItemId(null)}>

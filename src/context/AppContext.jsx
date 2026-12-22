@@ -44,12 +44,39 @@ function loadInitialState() {
   return null;
 }
 
+const RESOURCE_KEYS = [
+  'feed',
+  'alerts',
+  'explore',
+  'messages',
+  'profile',
+  'news',
+  'ask',
+  'marketplace',
+  'groups',
+  'events',
+  'businesses',
+  'notifications',
+];
+
+function createInitialResourceStates(saved) {
+  const hasSaved = Boolean(saved);
+  return RESOURCE_KEYS.reduce((acc, key) => {
+    acc[key] = {
+      status: hasSaved ? 'success' : 'idle',
+      error: null,
+    };
+    return acc;
+  }, {});
+}
+
 export function AppProvider({ children }) {
   const saved = loadInitialState();
 
   const [user, setUser] = useState(saved?.user ?? null);
   const [isAuthenticated, setIsAuthenticated] = useState(saved?.isAuthenticated ?? false);
   const [needsOnboarding, setNeedsOnboarding] = useState(saved?.needsOnboarding ?? false);
+  const [resourceStates, setResourceStates] = useState(() => createInitialResourceStates(saved));
 
   const [posts, setPosts] = useState(saved?.posts ?? INITIAL_POSTS);
   const [alerts, setAlerts] = useState(saved?.alerts ?? INITIAL_ALERTS);
@@ -73,6 +100,53 @@ export function AppProvider({ children }) {
 
   const [toast, setToast] = useState(null);
   const [fullscreenVideo, setFullscreenVideo] = useState(null);
+
+  const loadResource = useCallback((key, { force = false } = {}) => {
+    setResourceStates((prev) => {
+      const current = prev[key];
+      if (!force && current && (current.status === 'loading' || current.status === 'success')) {
+        return prev;
+      }
+      return {
+        ...prev,
+        [key]: { status: 'loading', error: null },
+      };
+    });
+
+    const timer = setTimeout(() => {
+      setResourceStates((prev) => ({
+        ...prev,
+        [key]: { status: 'success', error: null },
+      }));
+    }, 450);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  const ensureLoaded = useCallback(
+    (key) => {
+      const current = resourceStates[key];
+      if (!current || current.status === 'idle') {
+        return loadResource(key);
+      }
+      return undefined;
+    },
+    [resourceStates, loadResource]
+  );
+
+  const retryResource = useCallback(
+    (key) => {
+      return loadResource(key, { force: true });
+    },
+    [loadResource]
+  );
+
+  const setResourceError = useCallback((key, message = 'Unable to load data. Please try again.') => {
+    setResourceStates((prev) => ({
+      ...prev,
+      [key]: { status: 'error', error: message },
+    }));
+  }, []);
 
   const showToast = useCallback((message, type = 'success') => {
     setToast({ id: Date.now(), message, type });
@@ -631,6 +705,10 @@ export function AppProvider({ children }) {
         showToast,
         fullscreenVideo,
         setFullscreenVideo,
+        resourceStates,
+        ensureLoaded,
+        retryResource,
+        setResourceError,
       }}
     >
       {children}

@@ -7,12 +7,16 @@ import { EmptyState } from '../components/EmptyState';
 import { ImageUploader } from '../components/ImageUploader';
 import { ConfirmationModal } from '../components/ConfirmationModal';
 import { BottomSheet } from '../components/BottomSheet';
+import { ErrorState } from '../components/ErrorState';
+import { EventsSkeleton } from '../components/LoadingSkeleton';
 import { useApp } from '../context/AppContext';
+import { useResource } from '../hooks/useResource';
 
 const EVENT_TABS = ['Upcoming', 'Nearby', 'My Events', 'Community Activities'];
 
 export default function Events() {
   const { user, events, createEvent, editEvent, deleteEvent } = useApp();
+  const { isLoading, isError, error, retry } = useResource('events');
   const [tab, setTab] = useState('Upcoming');
   const [formOpen, setFormOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState(null);
@@ -91,7 +95,18 @@ export default function Events() {
         showBack: true,
       }}
     >
-      <div className="h-full flex flex-col px-4 py-2.5 gap-2.5 overflow-hidden">
+      {isLoading ? (
+        <EventsSkeleton />
+      ) : isError ? (
+        <div className="h-full flex flex-col justify-center px-4 py-2.5">
+          <ErrorState
+            title="Unable to load events"
+            description={error || 'We couldn’t load neighborhood events right now.'}
+            onRetry={retry}
+          />
+        </div>
+      ) : (
+        <div className="h-full flex flex-col px-4 py-2.5 gap-2.5 overflow-hidden">
         {/* Top Events Banner with Create Event Button */}
         <div className="bg-white rounded-2xl border border-[#E5E8EB] p-3 flex items-center justify-between gap-3 shadow-[0_1px_2px_rgba(0,0,0,0.03)] shrink-0">
           <div className="min-w-0">
@@ -135,6 +150,7 @@ export default function Events() {
           )}
         </div>
       </div>
+      )}
 
       <BottomSheet isOpen={formOpen} onClose={() => setFormOpen(false)}>
         <form onSubmit={handleSubmit} className="flex flex-col max-h-full overflow-hidden">

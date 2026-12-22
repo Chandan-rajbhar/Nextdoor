@@ -20,7 +20,10 @@ import { ConfirmationModal } from '../components/ConfirmationModal';
 import { BottomSheet } from '../components/BottomSheet';
 import { HorizontalScrollStrip } from '../components/HorizontalScrollStrip';
 import { Select } from '../components/ui/Select';
+import { ErrorState } from '../components/ErrorState';
+import { ProfileSkeleton } from '../components/LoadingSkeleton';
 import { useApp } from '../context/AppContext';
+import { useResource } from '../hooks/useResource';
 
 const PROFILE_TABS = [
   'My Posts',
@@ -47,6 +50,7 @@ export default function Profile() {
     setPreferences,
     showToast,
   } = useApp();
+  const { isLoading, isError, error, retry } = useResource('profile');
 
   const [sectionView, setSectionView] = useState('settings'); // 'settings' | 'activity'
   const [activeTab, setActiveTab] = useState('My Posts');
@@ -234,7 +238,18 @@ export default function Profile() {
 
   return (
     <MobileLayout noScroll>
-      <div className="h-full flex flex-col px-4 py-2.5 gap-2.5 overflow-hidden">
+      {isLoading ? (
+        <ProfileSkeleton />
+      ) : isError ? (
+        <div className="h-full flex flex-col justify-center px-4 py-2.5">
+          <ErrorState
+            title="Unable to load profile"
+            description={error || 'We couldn’t load your profile details right now.'}
+            onRetry={retry}
+          />
+        </div>
+      ) : (
+        <div className="h-full flex flex-col px-4 py-2.5 gap-2.5 overflow-hidden">
         {/* Hero Profile Card */}
         <div className="bg-white rounded-2xl border border-[#E5E8EB] overflow-hidden shadow-[0_1px_3px_rgba(0,0,0,0.04)] shrink-0">
           <div className="h-12 bg-gradient-to-r from-[#047A2D] via-[#00A843] to-[#13B84E]" />
@@ -303,22 +318,20 @@ export default function Profile() {
           <button
             type="button"
             onClick={() => setSectionView('settings')}
-            className={`py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
-              sectionView === 'settings'
-                ? 'bg-[#00A843] text-white shadow-xs'
-                : 'text-[#646E78] hover:text-[#1D232A]'
-            }`}
+            className={`py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${sectionView === 'settings'
+              ? 'bg-[#00A843] text-white shadow-xs'
+              : 'text-[#646E78] hover:text-[#1D232A]'
+              }`}
           >
             Menu & Settings
           </button>
           <button
             type="button"
             onClick={() => setSectionView('activity')}
-            className={`py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
-              sectionView === 'activity'
-                ? 'bg-[#00A843] text-white shadow-xs'
-                : 'text-[#646E78] hover:text-[#1D232A]'
-            }`}
+            className={`py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${sectionView === 'activity'
+              ? 'bg-[#00A843] text-white shadow-xs'
+              : 'text-[#646E78] hover:text-[#1D232A]'
+              }`}
           >
             My Activity & Saved
           </button>
@@ -334,11 +347,10 @@ export default function Profile() {
                     key={tab}
                     type="button"
                     onClick={() => setActiveTab(tab)}
-                    className={`shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
-                      activeTab === tab
-                        ? 'bg-[#00B246] text-white'
-                        : 'bg-[#F3F5F7] text-[#4B5563] hover:bg-[#E5E8EB]'
-                    }`}
+                    className={`shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${activeTab === tab
+                      ? 'bg-[#00B246] text-white'
+                      : 'bg-[#F3F5F7] text-[#4B5563] hover:bg-[#E5E8EB]'
+                      }`}
                   >
                     {tab}
                   </button>
@@ -381,6 +393,7 @@ export default function Profile() {
           )}
         </div>
       </div>
+      )}
 
       {/* Edit Profile Sheet */}
       <BottomSheet isOpen={editOpen} onClose={() => setEditOpen(false)}>

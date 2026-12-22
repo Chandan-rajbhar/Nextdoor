@@ -2,15 +2,41 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Newspaper, Clock, Share2 } from 'lucide-react';
 import { MobileLayout } from '../layouts/MobileLayout';
 import { EmptyState } from '../components/EmptyState';
+import { ErrorState } from '../components/ErrorState';
+import { NewsDetailSkeleton } from '../components/LoadingSkeleton';
 import { LOCAL_NEWS } from '../data/mockData';
 import { useApp } from '../context/AppContext';
+import { useResource } from '../hooks/useResource';
 
 export default function NewsDetail() {
   const { newsId } = useParams();
   const navigate = useNavigate();
   const { showToast } = useApp();
+  const { isLoading, isError, error, retry } = useResource('news');
 
   const article = LOCAL_NEWS.find((a) => a.id === newsId);
+
+  if (isLoading) {
+    return (
+      <MobileLayout headerProps={{ showBack: true }} hideBottomNav>
+        <NewsDetailSkeleton />
+      </MobileLayout>
+    );
+  }
+
+  if (isError) {
+    return (
+      <MobileLayout headerProps={{ showBack: true }} hideBottomNav>
+        <div className="p-4">
+          <ErrorState
+            title="Unable to load article"
+            description={error || 'We couldn’t load this news article right now.'}
+            onRetry={retry}
+          />
+        </div>
+      </MobileLayout>
+    );
+  }
 
   if (!article) {
     return (

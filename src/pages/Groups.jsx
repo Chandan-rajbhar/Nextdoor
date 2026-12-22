@@ -6,12 +6,16 @@ import { CategoryTabs } from '../components/CategoryTabs';
 import { GroupCard } from '../components/GroupCard';
 import { EmptyState } from '../components/EmptyState';
 import { BottomSheet } from '../components/BottomSheet';
+import { ErrorState } from '../components/ErrorState';
+import { GroupsSkeleton } from '../components/LoadingSkeleton';
 import { useApp } from '../context/AppContext';
+import { useResource } from '../hooks/useResource';
 
 const GROUP_TABS = ['Explore Groups', 'My Groups', 'Suggested Groups'];
 
 export default function Groups() {
   const { groups, toggleJoinGroup, addGroupPost } = useApp();
+  const { isLoading, isError, error, retry } = useResource('groups');
   const [tab, setTab] = useState('Explore Groups');
   const [search, setSearch] = useState('');
   const [selectedGroupId, setSelectedGroupId] = useState(null);
@@ -44,7 +48,18 @@ export default function Groups() {
         showNeighborhood: true,
       }}
     >
-      <div className="px-4 py-3.5 space-y-3.5 animate-screen-in">
+      {isLoading ? (
+        <GroupsSkeleton />
+      ) : isError ? (
+        <div className="px-4 py-6">
+          <ErrorState
+            title="Unable to load groups"
+            description={error || 'We couldn’t load neighborhood groups right now.'}
+            onRetry={retry}
+          />
+        </div>
+      ) : (
+        <div className="px-4 py-3.5 space-y-3.5 animate-screen-in">
         <SearchBar value={search} onChange={setSearch} placeholder="Search neighborhood groups..." />
 
         <CategoryTabs tabs={GROUP_TABS} activeTab={tab} onChange={setTab} />
@@ -72,6 +87,7 @@ export default function Groups() {
           </div>
         )}
       </div>
+      )}
 
       {/* Group Discussion Sheet */}
       <BottomSheet isOpen={Boolean(selectedGroup)} onClose={() => setSelectedGroupId(null)}>

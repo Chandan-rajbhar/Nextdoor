@@ -3,13 +3,15 @@ import { useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { BrandLogo } from './BrandLogo';
 import { UserAvatar } from './UserAvatar';
+import { SkeletonBlock } from './LoadingSkeleton';
 
 export function AppHeader({
   showBack = false,
   rightAction = null,
 }) {
   const navigate = useNavigate();
-  const { user, unreadNotificationsCount } = useApp();
+  const { user, unreadNotificationsCount, resourceStates } = useApp();
+  const isProfileLoading = !user || resourceStates?.profile?.status === 'loading';
 
   return (
     <header className="shrink-0 z-30 flex items-center justify-between gap-2 px-4 h-14 pt-0.5 bg-white/95 backdrop-blur-md border-b border-[#E5E8EB] shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
@@ -56,7 +58,11 @@ export function AppHeader({
           aria-label="My Profile"
           className="flex items-center justify-center w-8 h-8 rounded-full bg-[#F3F5F7] hover:bg-[#E5E8EB] active:scale-95 transition border border-[#E5E8EB] overflow-hidden cursor-pointer"
         >
-          <UserAvatar src={user?.avatar} name={user?.name} className="!w-full !h-full" />
+          {isProfileLoading ? (
+            <SkeletonBlock className="w-full h-full rounded-full" />
+          ) : (
+            <UserAvatar src={user?.avatar} name={user?.name} className="!w-full !h-full" />
+          )}
         </button>
       </div>
     </header>

@@ -4,15 +4,41 @@ import { MessageCircle, Send } from 'lucide-react';
 import { MobileLayout } from '../layouts/MobileLayout';
 import { UserAvatar } from '../components/UserAvatar';
 import { EmptyState } from '../components/EmptyState';
+import { ErrorState } from '../components/ErrorState';
+import { PostCommentsSkeleton } from '../components/LoadingSkeleton';
 import { useApp } from '../context/AppContext';
+import { useResource } from '../hooks/useResource';
 
 export default function PostComments() {
   const { postId } = useParams();
   const navigate = useNavigate();
   const { posts, addPostComment } = useApp();
+  const { isLoading, isError, error, retry } = useResource('feed');
   const [commentText, setCommentText] = useState('');
 
   const post = posts.find((p) => p.id === postId);
+
+  if (isLoading) {
+    return (
+      <MobileLayout headerProps={{ showBack: true }} hideBottomNav>
+        <PostCommentsSkeleton />
+      </MobileLayout>
+    );
+  }
+
+  if (isError) {
+    return (
+      <MobileLayout headerProps={{ showBack: true }} hideBottomNav>
+        <div className="p-4">
+          <ErrorState
+            title="Unable to load comments"
+            description={error || 'We couldn’t load this post and its comments.'}
+            onRetry={retry}
+          />
+        </div>
+      </MobileLayout>
+    );
+  }
 
   if (!post) {
     return (

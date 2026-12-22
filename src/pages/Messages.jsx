@@ -5,11 +5,15 @@ import { MobileLayout } from '../layouts/MobileLayout';
 import { UserAvatar } from '../components/UserAvatar';
 import { SearchBar } from '../components/SearchBar';
 import { EmptyState } from '../components/EmptyState';
+import { ErrorState } from '../components/ErrorState';
+import { MessagesSkeleton } from '../components/LoadingSkeleton';
 import { useApp } from '../context/AppContext';
+import { useResource } from '../hooks/useResource';
 
 export default function Messages() {
   const routeLocation = useLocation();
   const { conversations, sendMessage, markConversationRead } = useApp();
+  const { isLoading, isError, error, retry } = useResource('messages');
 
   const [activeConvId, setActiveConvId] = useState(routeLocation.state?.activeConvId || null);
   const [search, setSearch] = useState('');
@@ -151,7 +155,18 @@ export default function Messages() {
   // Conversation list
   return (
     <MobileLayout noScroll>
-      <div className="h-full flex flex-col px-4 py-2.5 gap-2.5 overflow-hidden">
+      {isLoading ? (
+        <MessagesSkeleton />
+      ) : isError ? (
+        <div className="h-full flex flex-col justify-center px-4 py-2.5">
+          <ErrorState
+            title="Unable to load messages"
+            description={error || 'We couldn’t load your conversations right now.'}
+            onRetry={retry}
+          />
+        </div>
+      ) : (
+        <div className="h-full flex flex-col px-4 py-2.5 gap-2.5 overflow-hidden">
         <div className="shrink-0">
           <SearchBar value={search} onChange={setSearch} placeholder="Search neighbors..." />
         </div>
@@ -205,6 +220,7 @@ export default function Messages() {
           )}
         </div>
       </div>
+      )}
     </MobileLayout>
   );
 }

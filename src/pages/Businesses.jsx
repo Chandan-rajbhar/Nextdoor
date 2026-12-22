@@ -6,7 +6,10 @@ import { CategoryTabs } from '../components/CategoryTabs';
 import { BusinessCard } from '../components/BusinessCard';
 import { EmptyState } from '../components/EmptyState';
 import { BottomSheet } from '../components/BottomSheet';
+import { ErrorState } from '../components/ErrorState';
+import { BusinessesSkeleton } from '../components/LoadingSkeleton';
 import { useApp } from '../context/AppContext';
+import { useResource } from '../hooks/useResource';
 
 const BUSINESS_CATEGORIES = [
   'All',
@@ -21,6 +24,7 @@ const BUSINESS_CATEGORIES = [
 
 export default function Businesses() {
   const { businesses, toggleSaveBusiness, recommendBusiness, showToast } = useApp();
+  const { isLoading, isError, error, retry } = useResource('businesses');
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
   const [selectedBizId, setSelectedBizId] = useState(null);
@@ -47,7 +51,18 @@ export default function Businesses() {
         showBack: true,
       }}
     >
-      <div className="h-full flex flex-col px-4 py-2.5 gap-2.5 overflow-hidden">
+      {isLoading ? (
+        <BusinessesSkeleton />
+      ) : isError ? (
+        <div className="h-full flex flex-col justify-center px-4 py-2.5">
+          <ErrorState
+            title="Unable to load businesses"
+            description={error || 'We couldn’t load local businesses right now.'}
+            onRetry={retry}
+          />
+        </div>
+      ) : (
+        <div className="h-full flex flex-col px-4 py-2.5 gap-2.5 overflow-hidden">
         <div className="shrink-0">
           <SearchBar
             value={search}
@@ -82,6 +97,7 @@ export default function Businesses() {
           )}
         </div>
       </div>
+      )}
 
       {/* Business Detail Sheet */}
       <BottomSheet isOpen={Boolean(selectedBiz)} onClose={() => setSelectedBizId(null)}>

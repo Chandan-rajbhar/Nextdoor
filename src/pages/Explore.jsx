@@ -10,11 +10,15 @@ import {
   Compass,
 } from 'lucide-react';
 import { MobileLayout } from '../layouts/MobileLayout';
+import { ErrorState } from '../components/ErrorState';
+import { ExploreSkeleton } from '../components/LoadingSkeleton';
 import { useApp } from '../context/AppContext';
+import { useResource } from '../hooks/useResource';
 
 export default function Explore() {
   const navigate = useNavigate();
   const { listings, events, groups, businesses, questions } = useApp();
+  const { isLoading, isError, error, retry } = useResource('explore');
 
   const exploreItems = [
     {
@@ -96,7 +100,18 @@ export default function Explore() {
 
   return (
     <MobileLayout noScroll>
-      <div className="h-full flex flex-col px-4 py-2.5 gap-2.5 overflow-hidden">
+      {isLoading ? (
+        <ExploreSkeleton />
+      ) : isError ? (
+        <div className="h-full flex flex-col justify-center px-4 py-2.5">
+          <ErrorState
+            title="Unable to load Explore"
+            description={error || 'We couldn’t load neighborhood highlights right now.'}
+            onRetry={retry}
+          />
+        </div>
+      ) : (
+        <div className="h-full flex flex-col px-4 py-2.5 gap-2.5 overflow-hidden">
         {/* Compact Discover Header Banner */}
         <div className="bg-gradient-to-r from-[#047A2D] via-[#00A843] to-[#13B84E] rounded-2xl px-4 py-3 text-white flex items-center justify-between gap-3 shadow-xs shrink-0">
           <div className="min-w-0">
@@ -160,6 +175,7 @@ export default function Explore() {
           </div>
         </div>
       </div>
+      )}
     </MobileLayout>
   );
 }

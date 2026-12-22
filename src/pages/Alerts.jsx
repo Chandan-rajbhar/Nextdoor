@@ -4,13 +4,17 @@ import { MobileLayout } from '../layouts/MobileLayout';
 import { CategoryTabs } from '../components/CategoryTabs';
 import { AlertCard } from '../components/AlertCard';
 import { EmptyState } from '../components/EmptyState';
+import { ErrorState } from '../components/ErrorState';
+import { AlertsSkeleton } from '../components/LoadingSkeleton';
 import { BottomSheet } from '../components/BottomSheet';
 import { useApp } from '../context/AppContext';
+import { useResource } from '../hooks/useResource';
 
 const ALERT_CATEGORIES = ['All', 'Weather', 'Power & Utilities', 'Traffic', 'Local Safety'];
 
 export default function Alerts() {
   const { alerts, toggleAcknowledgeAlert, addAlertComment } = useApp();
+  const { isLoading, isError, error, retry } = useResource('alerts');
   const [category, setCategory] = useState('All');
   const [selectedAlertId, setSelectedAlertId] = useState(null);
   const [comment, setComment] = useState('');
@@ -33,7 +37,18 @@ export default function Alerts() {
 
   return (
     <MobileLayout noScroll>
-      <div className="h-full flex flex-col px-4 py-2.5 gap-2.5 overflow-hidden">
+      {isLoading ? (
+        <AlertsSkeleton />
+      ) : isError ? (
+        <div className="h-full flex flex-col justify-center px-4 py-2.5">
+          <ErrorState
+            title="Unable to load alerts"
+            description={error || 'We couldn’t load neighborhood alerts right now.'}
+            onRetry={retry}
+          />
+        </div>
+      ) : (
+        <div className="h-full flex flex-col px-4 py-2.5 gap-2.5 overflow-hidden">
         <div className="shrink-0">
           <CategoryTabs
             tabs={ALERT_CATEGORIES}
@@ -62,6 +77,7 @@ export default function Alerts() {
           )}
         </div>
       </div>
+      )}
 
       {/* Alert Details Sheet */}
       <BottomSheet isOpen={Boolean(selectedAlert)} onClose={() => setSelectedAlertId(null)}>

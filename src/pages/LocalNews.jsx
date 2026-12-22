@@ -6,7 +6,10 @@ import { SearchBar } from '../components/SearchBar';
 import { CategoryTabs } from '../components/CategoryTabs';
 import { NewsCard } from '../components/NewsCard';
 import { EmptyState } from '../components/EmptyState';
+import { ErrorState } from '../components/ErrorState';
+import { LocalNewsSkeleton } from '../components/LoadingSkeleton';
 import { LOCAL_NEWS } from '../data/mockData';
+import { useResource } from '../hooks/useResource';
 
 const NEWS_CATEGORIES = [
   'All',
@@ -18,6 +21,7 @@ const NEWS_CATEGORIES = [
 
 export default function LocalNews() {
   const navigate = useNavigate();
+  const { isLoading, isError, error, retry } = useResource('news');
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
 
@@ -41,7 +45,18 @@ export default function LocalNews() {
         showBack: true,
       }}
     >
-      <div className="h-full flex flex-col px-4 py-2.5 gap-2.5 overflow-hidden">
+      {isLoading ? (
+        <LocalNewsSkeleton />
+      ) : isError ? (
+        <div className="h-full flex flex-col justify-center px-4 py-2.5">
+          <ErrorState
+            title="Unable to load local news"
+            description={error || 'We couldn’t load local news updates right now.'}
+            onRetry={retry}
+          />
+        </div>
+      ) : (
+        <div className="h-full flex flex-col px-4 py-2.5 gap-2.5 overflow-hidden">
         <div className="shrink-0">
           <SearchBar
             value={search}
@@ -76,6 +91,7 @@ export default function LocalNews() {
           )}
         </div>
       </div>
+      )}
     </MobileLayout>
   );
 }
